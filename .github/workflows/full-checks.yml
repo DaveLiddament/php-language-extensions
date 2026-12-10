@@ -59,3 +59,22 @@ jobs:
 
       - name: "Full CI"
         run: "composer ci"
+
+  # The one check to require before merging, so adding or removing matrix
+  # entries never means changing the required checks. It runs even when a
+  # matrix job fails (a skipped required check counts as passed) and passes
+  # only if every matrix job did.
+  result:
+    name: CI result
+    needs: [full-checks]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+
+    steps:
+      - name: Every matrix job passed
+        env:
+          RESULT: ${{ needs.full-checks.result }}
+        run: |
+          echo "full-checks=$RESULT"
+          [ "$RESULT" = success ]
